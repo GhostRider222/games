@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline Games Hub</title>
+<style>
+body { font-family: Arial; text-align: center; background: #111; color: white; }
+button { padding: 10px; margin: 5px; cursor: pointer; }
+canvas { background: #000; margin-top: 10px; }
+.hidden { display: none; }
+</style>
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+<h1>🎮 Offline Games Hub</h1>
+
+<div id="menu">
+<button onclick="loadGame(1)">1. Tic Tac Toe</button>
+<button onclick="loadGame(2)">2. Snake</button>
+<button onclick="loadGame(3)">3. Pong</button>
+<button onclick="loadGame(4)">4. Memory Game</button>
+<button onclick="loadGame(5)">5. Click Counter</button>
+<button onclick="loadGame(6)">6. Reaction Test</button>
+<button onclick="loadGame(7)">7. Dice Roll</button>
+<button onclick="loadGame(8)">8. Number Guess</button>
+<button onclick="loadGame(9)">9. Color Match</button>
+<button onclick="loadGame(10)">10. Runner</button>
+</div>
+
+<div id="gameArea"></div>
+
+<script>
+function loadGame(id) {
+  const area = document.getElementById('gameArea');
+  area.innerHTML = '';
+
+  if (id === 1) {
+    let board = Array(9).fill('');
+    let turn = 'X';
+    area.innerHTML = '<h2>Tic Tac Toe</h2>' +
+      board.map((_, i) => `<button onclick="move(${i})" id="c${i}">-</button>`).join('');
+    window.move = function(i) {
+      if (!board[i]) {
+        board[i] = turn;
+        document.getElementById('c'+i).innerText = turn;
+        turn = turn === 'X' ? 'O' : 'X';
+      }
+    }
+  }
+
+  if (id === 2) {
+    area.innerHTML = '<h2>Snake</h2><canvas id="snake" width="300" height="300"></canvas>';
+    const c = document.getElementById('snake');
+    const ctx = c.getContext('2d');
+    let x = 150, y = 150;
+    document.onkeydown = e => {
+      if (e.key==='ArrowUp') y-=10;
+      if (e.key==='ArrowDown') y+=10;
+      if (e.key==='ArrowLeft') x-=10;
+      if (e.key==='ArrowRight') x+=10;
+      ctx.clearRect(0,0,300,300);
+      ctx.fillRect(x,y,10,10);
+    }
+  }
+
+  if (id === 3) {
+    area.innerHTML = '<h2>Pong</h2><canvas id="pong" width="300" height="200"></canvas>';
+    const c = document.getElementById('pong');
+    const ctx = c.getContext('2d');
+    let x=150,y=100,dx=2,dy=2;
+    setInterval(()=>{
+      ctx.clearRect(0,0,300,200);
+      ctx.fillRect(x,y,10,10);
+      x+=dx; y+=dy;
+      if(x<0||x>290) dx*=-1;
+      if(y<0||y>190) dy*=-1;
+    },20);
+  }
+
+  if (id === 4) {
+    let cards = ['A','A','B','B','C','C'];
+    cards.sort(()=>Math.random()-0.5);
+    area.innerHTML = '<h2>Memory</h2>' + cards.map((c,i)=>`<button onclick="flip(${i})" id="m${i}">?</button>`).join('');
+    let first=null;
+    window.flip = function(i){
+      document.getElementById('m'+i).innerText=cards[i];
+      if(first===null) first=i;
+      else {
+        if(cards[first]!==cards[i]){
+          setTimeout(()=>{
+            document.getElementById('m'+i).innerText='?';
+            document.getElementById('m'+first).innerText='?';
+          },500);
+        }
+        first=null;
+      }
+    }
+  }
+
+  if (id === 5) {
+    let count=0;
+    area.innerHTML = '<h2>Click Counter</h2><button onclick="inc()">Click</button><p id="cnt">0</p>';
+    window.inc = ()=>{
+      count++;
+      document.getElementById('cnt').innerText=count;
+    }
+  }
+
+  if (id === 6) {
+    area.innerHTML = '<h2>Reaction Test</h2><button id="btn">Wait...</button>';
+    let start;
+    setTimeout(()=>{
+      document.getElementById('btn').innerText='CLICK!';
+      start=Date.now();
+    },Math.random()*3000);
+    document.getElementById('btn').onclick=()=>{
+      alert(Date.now()-start+' ms');
+    }
+  }
+
+  if (id === 7) {
+    area.innerHTML = '<h2>Dice</h2><button onclick="roll()">Roll</button><p id="dice"></p>';
+    window.roll = ()=>{
+      document.getElementById('dice').innerText = Math.ceil(Math.random()*6);
+    }
+  }
+
+  if (id === 8) {
+    let num = Math.floor(Math.random()*10)+1;
+    area.innerHTML = '<h2>Guess</h2><input id="g"><button onclick="check()">Try</button>';
+    window.check = ()=>{
+      let v=document.getElementById('g').value;
+      alert(v==num?'Correct':'Try again');
+    }
+  }
+
+  if (id === 9) {
+    let colors=['red','blue','green'];
+    let target=colors[Math.floor(Math.random()*3)];
+    area.innerHTML = `<h2>Pick ${target}</h2>` + colors.map(c=>`<button style="background:${c}" onclick="pick('${c}')">${c}</button>`).join('');
+    window.pick = (c)=>{
+      alert(c===target?'Correct':'Wrong');
+    }
+  }
+
+  if (id === 10) {
+    area.innerHTML = '<h2>Runner</h2><canvas id="run" width="300" height="150"></canvas>';
+    const c=document.getElementById('run');
+    const ctx=c.getContext('2d');
+    let x=0;
+    setInterval(()=>{
+      ctx.clearRect(0,0,300,150);
+      ctx.fillRect(x,100,20,20);
+      x+=2;
+      if(x>300)x=0;
+    },30);
+  }
+}
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+
+</body>
+</html>
